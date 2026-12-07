@@ -1,0 +1,6 @@
+node_modules/
+.env
+# Advent of Code asks that puzzle text and inputs not be redistributed.
+days/*/input.txt
+days/*/puzzle.md
+days/*/example.txt
