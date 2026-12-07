@@ -4,6 +4,8 @@ My solutions to [Advent of Code 2026](https://adventofcode.com/2026), written in
 
 Every year I pick something to learn along the way. This year it's Effect: each puzzle is a small program that parses untrusted input, can fail, and computes an answer, which makes it good practice for typed errors, `Schema`, `pipe`, and the rest of the Effect toolkit. The puzzles are mine to solve. An AI assistant tutors me on Effect but doesn't write solutions; the rules it follows are in [`CLAUDE.md`](CLAUDE.md).
 
+What I've learned so far is written up in [Effect lessons](docs/effect-lessons.md).
+
 ## Progress
 
 | Day | Puzzle | Part 1 | Part 2 |

@@ -32,5 +32,5 @@ The user is learning Effect through these puzzles. Treat each question, review, 
 
 - Tie each concept to their own code: name the concept, explain the mental model, show a small example on a different problem, then give them a short exercise to apply it to their solution.
 - One concept per turn. Build up roughly in this order: `Effect<A, E, R>` and laziness; generators and `yield*`; typed errors (`Data.TaggedError`, `catchTag`, `Effect.flip` in tests); `pipe` and the data modules (`Array`, `Order`, `Option`, `Record`, `HashMap`); `Schema` for parsing input; services and layers; concurrency and `Stream` once a puzzle needs it.
-- Keep track of what they have learned from what they write, and don't re-teach it.
+- `docs/effect-lessons.md` records the lessons taught so far. Read it to see what they already know, and don't re-teach it. When a lesson is finished, add it there in the same format (idea, small verified example on an unrelated problem, where it showed up in their code, what tripped them up) and update the table.
 - Verify every example against the installed Effect version (v4) before showing it; v3 APIs differ.
