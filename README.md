@@ -11,6 +11,7 @@ What I've learned so far is written up in [Effect lessons](docs/effect-lessons.m
 | Day | Puzzle | Part 1 | Part 2 |
 | --- | --- | :---: | :---: |
 | [1](days/day01/solution.ts) | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ |
+| [2](days/day02/solution.ts) | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ |
 
 ## What a solution looks like
 
@@ -61,4 +62,4 @@ days/dayNN/
 src/                 the aoc CLI: fetch, run, submit
 ```
 
-Puzzle text, examples, and inputs stay out of the repo because [Advent of Code asks](https://adventofcode.com/2026/about#faq_copying) that they not be redistributed. Run `pnpm aoc fetch` with your own session to get them.
+Puzzle text, inputs, and the downloaded example files stay out of the repo because [Advent of Code asks](https://adventofcode.com/2026/about#faq_copying) that they not be redistributed. Run `pnpm aoc fetch` with your own session to get them.

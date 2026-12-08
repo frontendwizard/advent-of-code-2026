@@ -12,9 +12,10 @@ The user is solving these puzzles themselves. Act as a rubber duck or tutor only
 
 ## Layout
 
-- `days/dayNN/puzzle.md`, `input.txt`, and `example.txt` (the story's first code block): downloaded by `pnpm aoc fetch`. Gitignored at AoC's request, so never paste puzzle text or examples into committed files.
+- `days/dayNN/puzzle.md`, `input.txt`, and `example.txt` (the story's first code block): downloaded by `pnpm aoc fetch`. Gitignored at AoC's request, so never paste puzzle text or inputs into committed files. Short example strings and their expected answers inline in tests are fine; the user chose that on day 2.
+- `example.txt` is only the first code block, which is not always the example input (day 2's was the waypoint pattern). Check it against the story before trusting it.
 - `days/dayNN/solution.ts`: exports `part1` and `part2`, each `(input: string) => Effect<Answer>`. `yield* notImplemented` marks an unfinished part.
-- `days/dayNN/solution.test.ts`: example tests with `@effect/vitest`; they read `example.txt`.
+- `days/dayNN/solution.test.ts`: example tests with `@effect/vitest`; they read `example.txt` or inline the story's examples.
 - `src/`: the `aoc` CLI (fetch, run, submit).
 
 ## Commands
