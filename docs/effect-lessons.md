@@ -9,6 +9,8 @@ What I've learned about [Effect](https://effect.website) while solving Advent of
 | 3 | [Not everything should be an Effect](#3-not-everything-should-be-an-effect) | Day 1 |
 | 4 | [`pipe` and `Order`](#4-pipe-and-order) | Day 1 |
 | 5 | [`Schema`: describe input instead of checking it](#5-schema-describe-input-instead-of-checking-it) | Day 1 |
+| 6 | [`Schema.Literals`: one list of allowed values](#6-schemaliterals-one-list-of-allowed-values) | Day 2 |
+| 7 | [Consecutive pairs with `Array.window`](#7-consecutive-pairs-with-arraywindow) | Day 2 |
 
 Coming up when a puzzle needs them: services and layers, concurrency, and `Stream`.
 
@@ -159,6 +161,68 @@ Things that tripped me up:
 For structured lines, `Schema.TemplateLiteralParser([Schema.Int, "x", Schema.Int])` parses `"2x3"` into `[2, "x", 3]`.
 
 **In my day 1:** `Ids = Schema.Array(Id)` replaced the hand-written parser and its custom error.
+
+## 6. `Schema.Literals`: one list of allowed values
+
+`Schema.Literals([...])` accepts exactly the listed values. The same definition gives you the runtime check, the union type, and the ordered list itself.
+
+```ts
+import { Schema } from "effect"
+
+const Size = Schema.Literals(["s", "m", "l"])
+type Size = typeof Size.Type          // "s" | "m" | "l"
+
+Size.literals                          // readonly ["s", "m", "l"], the exact tuple
+const rank = (size: Size) => Size.literals.indexOf(size)
+rank("m")                              // 1
+
+Schema.decodeUnknownEffect(Schema.Array(Size))("sml".split(""))  // ["s", "m", "l"]
+Schema.decodeUnknownEffect(Schema.Array(Size))("smx".split(""))  // SchemaError: Expected "s" | "m" | "l", at [2]
+```
+
+- A schema checks values one at a time, so split the string into characters first.
+- `indexOf` can't return -1 inside `rank`: the parameter is typed `Size`, and the parser already rejected anything else. Code after the parser doesn't need to check values again.
+- `Schema.is(Size)` is a type guard for checking one value in an `if`.
+
+Things that tripped me up:
+
+- **`toBe` vs `toEqual`.** `toBe` checks identity (`===`), so two arrays with the same contents never match. Use `toEqual` for arrays and objects.
+- **`Effect<Effect<...>>` means a missing `yield*`.** Returning the decoder's Effect without `yield*` makes the outer Effect succeed with another Effect instead of its value. `expect` takes anything, so only running the test caught it.
+- **Destructuring can be `undefined`.** With `noUncheckedIndexedAccess`, `const [first] = lines` is `string | undefined`. Narrow it (`if (first === undefined) return yield* new MyError()`) or default it (`const [first = ""] = lines`). Don't silence it with `!`.
+
+- **Restating the list.** At one point the color order was written in three places: the schema, a string in `getDistance`, and a hand-derived `rvbgyo` for part 2. Read the order from `.literals`, and derive anything else from functions you already have. The part 2 order became `Order.flip(Order.mapInput(Order.Number, (w) => getDistance(start, w)))`, which is the story's "furthest first" rule written as an `Order`.
+
+**In my day 2:** `Waypoint = Schema.Literals([...])` is the parser, the `Waypoint` type, and the color order that `getDistance` counts with.
+
+## 7. Consecutive pairs with `Array.window`
+
+`Array.window(n)` gives every overlapping run of `n` neighbors. With `n = 2` you get each `[previous, current]` pair, typed as an exact pair, so there's no index arithmetic and no `| undefined`.
+
+```ts
+import { Array, Number, pipe } from "effect"
+
+const readings: ReadonlyArray<number> = [120, 80, 200, 150]
+const climb = (from: number, to: number) => Math.max(0, to - from)
+
+pipe(
+  readings,
+  Array.prepend(0),                           // start at sea level: [0, 120, 80, 200, 150]
+  Array.window(2),                            // [[0,120], [120,80], [80,200], [200,150]]
+  Array.map(([from, to]) => climb(from, to)), // [120, 0, 120, 0]
+  Number.sumAll                               // 240
+)
+```
+
+- **`Array.prepend(start)`** turns "the first step is special" into an ordinary pair.
+- **Peek inside a pipeline** with a step that logs and passes the value on: `(xs) => { console.log(xs); return xs }`. `pipe` calls each function on the previous result, so any function works as a step.
+- `Array.zipWith(xs, Array.drop(xs, 1), f)` does the same thing without building the pairs.
+
+Things that tripped me up:
+
+- **Order of steps matters.** Prepending the start before sorting sorts the start too, so it's no longer first.
+- **Passing examples can be a coincidence.** Three of four part 2 examples passed with the wrong order. The one that failed was the useful signal, so test every example the story gives.
+
+**In my day 2:** part 1 is prepend, window, map, sum. Part 2 is the same pipeline after sorting the program with an `Order`.
 
 ## Testing habits
 

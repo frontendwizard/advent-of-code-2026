@@ -1,7 +1,7 @@
 import { Array, Data, Effect, Number, Order, pipe, Schema } from "effect";
 import { notImplemented } from "../../src/solution.ts";
 
-const Waypoint = Schema.Literals(["o", "y", "g", "b", "v", "r"]);
+const Waypoint = Schema.Literals(["r", "o", "y", "g", "b", "v"]);
 type Waypoint = typeof Waypoint.Type;
 
 class NoProgram extends Data.TaggedError("NoProgram") {}
@@ -34,8 +34,8 @@ export const part1 = Effect.fn("day02.part1")(function* (input: string) {
   );
 });
 
-const byMaxDistanceColor = Order.mapInput(Order.Number, (waypoint: Waypoint) =>
-  Array.reverse(Waypoint.literals).indexOf(waypoint),
+const byDistanceFromR = Order.mapInput(Order.Number, (waypoint: Waypoint) =>
+  getDistance(`r`, waypoint),
 );
 
 export const part2 = Effect.fn("day02.part2")(function* (input: string) {
@@ -43,11 +43,10 @@ export const part2 = Effect.fn("day02.part2")(function* (input: string) {
 
   return pipe(
     program,
+    Array.sort(Order.flip(byDistanceFromR)),
     Array.prepend(`r` as const),
-    Array.sort(byMaxDistanceColor),
     Array.window(2),
     Array.map(([from, to]) => getDistance(from, to)),
     Number.sumAll,
   );
-  return yield* notImplemented;
 });
